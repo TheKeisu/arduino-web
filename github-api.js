@@ -87,7 +87,7 @@
     async getManifest() {
       const query = new URLSearchParams({ ref: this.branch });
       try {
-        const file = await this.request(`${this.repoPath}/contents/data/reports.json?${query}`);
+        const file = await this.request(`${this.repoPath}/contents/reports.json?${query}`);
         const parsed = JSON.parse(decodeBase64(file.content || ""));
         const reports = Array.isArray(parsed) ? parsed : parsed.reports;
         return { reports: Array.isArray(reports) ? reports : [], sha: file.sha, found: true };
@@ -98,7 +98,7 @@
     }
 
     async putManifest(reports, sha, message) {
-      const path = `${this.repoPath}/contents/data/reports.json`;
+      const path = `${this.repoPath}/contents/reports.json`;
       const payload = {
         message,
         content: encodeBase64(`${JSON.stringify({ version: 1, reports }, null, 2)}\n`),

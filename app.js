@@ -154,7 +154,7 @@
     $("#detailLab").textContent = report ? report.lab : "—";
     $("#detailDate").textContent = report ? formatDate(report.date) : "ДАТА НЕ УКАЗАНА";
     $("#detailTitle").textContent = report ? report.title : "Отчёты не найдены";
-    $("#detailDescription").textContent = report ? report.description || "Описание пока не добавлено." : "Добавьте отчёт через GitHub или проверьте файл data/reports.json.";
+    $("#detailDescription").textContent = report ? report.description || "Описание пока не добавлено." : "Добавьте отчёт через GitHub или проверьте файл reports.json.";
     $("#detailTags").innerHTML = report ? report.tags.map((tag) => `<span class="tag-chip">${escapeHtml(tag)}</span>`).join("") : "";
     $("#sketchCode").textContent = report && report.code ? report.code : "// Для этой работы скетч не добавлен.";
     $("#codeFilename").textContent = `${report ? slug(report.lab) : "report"}.ino`;
@@ -189,7 +189,7 @@
 
   async function loadReports() {
     try {
-      const response = await fetch(`./data/reports.json?t=${Date.now()}`, { cache: "no-store" });
+      const response = await fetch(`./reports.json?t=${Date.now()}`, { cache: "no-store" });
       if (!response.ok) throw new Error(`HTTP ${response.status}`);
       const payload = await response.json();
       const list = Array.isArray(payload) ? payload : payload.reports;
@@ -197,7 +197,7 @@
       reports = list.map(normalizeReport);
     } catch {
       reports = DEMO_REPORTS.map(normalizeReport);
-      showToast("Показаны демо-отчёты: data/reports.json пока недоступен или пуст.", "error", 5200);
+      showToast("Показаны демо-отчёты: reports.json пока недоступен или пуст.", "error", 5200);
     }
     const hashId = decodeURIComponent(location.hash.replace(/^#/, ""));
     const hashReport = reports.find((report) => report.id === slug(hashId) || slug(report.lab) === slug(hashId));
@@ -624,18 +624,18 @@
       let updatedReports;
       if (editingId) {
         const index = serverReports.findIndex((report) => report.id === editingId);
-        if (index < 0) throw new Error("Отчёт не найден в data/reports.json. Обновите страницу и попробуйте снова.");
+        if (index < 0) throw new Error("Отчёт не найден в reports.json. Обновите страницу и попробуйте снова.");
         if (serverReports.some((report) => report.id === fields.id && report.id !== editingId)) {
           throw new Error(`${fields.lab} уже назначен другому отчёту.`);
         }
         const updated = { ...serverReports[index], ...fields };
         updatedReports = [...serverReports];
         updatedReports[index] = updated;
-        setProgress("Запись изменений в data/reports.json", 0.72);
+        setProgress("Запись изменений в reports.json", 0.72);
         await client.putManifest(updatedReports, manifest.sha, `Update ${fields.lab} report`);
       } else {
         if (serverReports.some((report) => report.id === fields.id)) {
-          throw new Error(`${fields.lab} уже есть в data/reports.json. Откройте существующий отчёт и нажмите «Изменить».`);
+          throw new Error(`${fields.lab} уже есть в reports.json. Откройте существующий отчёт и нажмите «Изменить».`);
         }
         let video = link;
         let assetId = "";
@@ -727,7 +727,7 @@
     if (!activeReport || !hasConfig()) return;
     pendingDeleteId = activeReport.id;
     $("#confirmTitle").textContent = `Удалить ${activeReport.lab}?`;
-    $("#confirmCopy").textContent = "Запись исчезнет из data/reports.json. Файл видео в GitHub Release или videos/ останется в репозитории, чтобы не удалять его без отдельного подтверждения.";
+    $("#confirmCopy").textContent = "Запись исчезнет из reports.json. Файл видео в GitHub Release или videos/ останется в репозитории, чтобы не удалять его без отдельного подтверждения.";
     openDialog($("#confirmDialog"));
   });
 
@@ -752,7 +752,7 @@
         renderDetails(null);
         VideoPlayer.setReport(null);
       }
-      showToast("Запись удалена из data/reports.json. Файл видео оставлен в репозитории.");
+      showToast("Запись удалена из reports.json. Файл видео оставлен в репозитории.");
     } catch (error) {
       showToast(error.message || "Не удалось удалить запись.", "error");
     } finally {

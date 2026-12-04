@@ -13,9 +13,9 @@
   <link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/bold/style.css">
   <link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/fill/style.css">
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
-  <link rel="stylesheet" href="./css/styles.css">
-  <link rel="stylesheet" href="./css/components.css">
-  <link rel="stylesheet" href="./css/responsive.css">
+  <link rel="stylesheet" href="./styles.css">
+  <link rel="stylesheet" href="./components.css">
+  <link rel="stylesheet" href="./responsive.css">
 </head>
 <body data-theme="dark">
   <canvas id="fluid-canvas" aria-hidden="true"></canvas>
@@ -174,7 +174,7 @@
   <dialog class="dialog glass-panel" id="settingsDialog" aria-labelledby="settingsTitle">
     <form class="dialog-content" id="settingsForm">
       <div class="dialog-heading"><div><p class="eyebrow">ПУБЛИКАЦИЯ</p><h2 id="settingsTitle"><i class="ph ph-github-logo" aria-hidden="true"></i> Настройки GitHub</h2></div><button class="icon-button dialog-close" type="button" data-close-dialog aria-label="Закрыть"><i class="ph ph-x"></i></button></div>
-      <p class="dialog-copy">Укажите репозиторий, куда сайт будет публиковать видео и файл <code>data/reports.json</code>.</p>
+      <p class="dialog-copy">Укажите репозиторий, куда сайт будет публиковать видео и файл <code>reports.json</code>.</p>
       <div class="form-grid settings-grid">
         <label>Владелец (Owner)<input id="githubOwner" name="owner" autocomplete="off" placeholder="your-account" required></label>
         <label>Репозиторий<input id="githubRepo" name="repo" autocomplete="off" placeholder="arduino-reports" required></label>
@@ -230,9 +230,9 @@
     <div class="dialog-content"><div class="dialog-heading"><div><p class="eyebrow">ПОДТВЕРЖДЕНИЕ</p><h2 id="confirmTitle">Удалить отчёт?</h2></div><button class="icon-button dialog-close" type="button" data-close-dialog aria-label="Закрыть"><i class="ph ph-x"></i></button></div><p class="dialog-copy" id="confirmCopy">Запись будет удалена из списка публикаций.</p><div class="dialog-actions"><button class="button button-secondary" type="button" data-close-dialog>Отмена</button><button class="button button-danger" id="confirmAction" type="button">Удалить запись</button></div></div>
   </dialog>
 
-  <script src="./js/fluid.js" defer></script>
-  <script src="./js/github-api.js" defer></script>
-  <script src="./js/player.js" defer></script>
-  <script src="./js/app.js" defer></script>
+  <script src="./fluid.js" defer></script>
+  <script src="./github-api.js" defer></script>
+  <script src="./player.js" defer></script>
+  <script src="./app.js" defer></script>
 </body>
 </html>
