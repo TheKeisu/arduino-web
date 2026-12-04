@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="ru" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#080D1F">
+  <meta name="description" content="Видеоотчёты практикума по программированию микроконтроллеров Arduino.">
+  <title>ARDUINO // VIDEO_REPORTS</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/regular/style.css">
+  <link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/bold/style.css">
+  <link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/fill/style.css">
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link rel="stylesheet" href="./css/styles.css">
+  <link rel="stylesheet" href="./css/components.css">
+  <link rel="stylesheet" href="./css/responsive.css">
+</head>
+<body data-theme="dark">
+  <canvas id="fluid-canvas" aria-hidden="true"></canvas>
+  <div class="app-shell">
+    <header class="site-header glass-panel sticky top-0 rounded-2xl">
+      <a class="brand" href="#top" aria-label="Arduino Video Reports, к началу">
+        <span class="brand-mark"><i class="ph-bold ph-cpu" aria-hidden="true"></i></span>
+        <span class="brand-copy"><strong>ARDUINO</strong><small>// VIDEO_REPORTS</small></span>
+      </a>
+      <label class="search-box" for="reportSearch">
+        <i class="ph ph-magnifying-glass" aria-hidden="true"></i>
+        <input id="reportSearch" type="search" placeholder="Поиск: Servo, LAB_03…" autocomplete="off">
+        <kbd>/</kbd>
+      </label>
+      <div class="header-actions">
+        <button id="settingsButton" class="icon-button" type="button" aria-label="Настройки GitHub" title="Настройки GitHub">
+          <i class="ph ph-github-logo" aria-hidden="true"></i>
+        </button>
+        <button id="uploadButton" class="button button-primary" type="button">
+          <i class="ph ph-upload-simple" aria-hidden="true"></i><span>Загрузить отчёт</span>
+        </button>
+      </div>
+    </header>
+
+    <main id="top">
+      <section class="intro-row" aria-labelledby="pageTitle">
+        <div>
+          <p class="eyebrow"><span class="status-dot"></span> ПРАКТИКУМ / ARDUINO / 2025—26</p>
+          <h1 id="pageTitle">Видеоотчёты<span class="title-slash"> / </span><span class="muted-title">лабораторные</span></h1>
+          <p class="intro-copy">Схемы, прошивки и короткие разборы работ в одном пространстве.</p>
+        </div>
+        <div class="session-counter glass-panel" aria-live="polite">
+          <span class="counter-label">В БИБЛИОТЕКЕ</span>
+          <strong id="reportCount">00</strong>
+          <span class="counter-unit">РАБОТ</span>
+        </div>
+      </section>
+
+      <section class="theatre-layout" aria-label="Плеер и список отчётов">
+        <div class="main-column">
+          <section class="player-card glass-panel" aria-label="Видеоплеер">
+            <div class="player-stage" id="playerStage">
+              <video id="mainVideo" playsinline preload="metadata" aria-label="Видеоотчёт"></video>
+              <div class="video-placeholder" id="videoPlaceholder">
+                <span class="placeholder-orbit orbit-one"></span><span class="placeholder-orbit orbit-two"></span>
+                <span class="placeholder-chip"><i class="ph ph-cpu" aria-hidden="true"></i></span>
+                <p class="placeholder-kicker">ПЛЕЕР ОЖИДАЕТ ВИДЕО</p>
+                <p class="placeholder-title">Выберите отчёт<br>или загрузите видео</p>
+                <button class="button button-secondary" id="placeholderUpload" type="button"><i class="ph ph-upload-simple" aria-hidden="true"></i> Добавить видео</button>
+              </div>
+              <div class="player-caption" id="playerCaption">
+                <span class="caption-lab" id="captionLab">LAB_01</span>
+                <span id="captionTitle">Выберите видеоотчёт</span>
+              </div>
+              <div class="player-feedback" id="playerFeedback" aria-hidden="true"><i class="ph-bold ph-play"></i></div>
+              <div class="player-controls" id="playerControls">
+                <div class="timeline-wrap">
+                  <div class="timeline-tooltip" id="seekTooltip">00:00</div>
+                  <div class="timeline" id="timeline" role="slider" tabindex="0" aria-label="Перемотка видео" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+                    <div class="timeline-buffered" id="bufferedBar"></div>
+                    <div class="timeline-played" id="progressFill"></div>
+                    <span class="timeline-thumb" id="seekThumb"></span>
+                  </div>
+                </div>
+                <div class="controls-row">
+                  <div class="controls-group">
+                    <button id="previousButton" class="control-button" type="button" aria-label="Предыдущий отчёт" title="Предыдущий (Shift+P)"><i class="ph ph-skip-back"></i></button>
+                    <button id="playButton" class="control-button control-play" type="button" aria-label="Воспроизвести" title="Воспроизвести / пауза (Space)"><i class="ph-fill ph-play"></i></button>
+                    <button id="nextButton" class="control-button" type="button" aria-label="Следующий отчёт" title="Следующий (Shift+N)"><i class="ph ph-skip-forward"></i></button>
+                    <span class="time-readout"><span id="currentTime">00:00</span><span class="time-divider">/</span><span id="totalTime">00:00</span></span>
+                  </div>
+                  <div class="controls-group controls-right">
+                    <div class="volume-control">
+                      <button id="muteButton" class="control-button" type="button" aria-label="Выключить звук" title="Звук (M)"><i class="ph ph-speaker-high"></i></button>
+                      <input id="volumeSlider" class="range-control volume-slider" type="range" min="0" max="1" step="0.05" value="1" aria-label="Громкость">
+                    </div>
+                    <label class="speed-select-wrap" aria-label="Скорость воспроизведения">
+                      <i class="ph ph-gauge" aria-hidden="true"></i>
+                      <select id="speedSelect" class="speed-select" aria-label="Скорость">
+                        <option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option><option value="2">2×</option>
+                      </select>
+                    </label>
+                    <button id="pipButton" class="control-button" type="button" aria-label="Картинка в картинке" title="Картинка в картинке"><i class="ph ph-picture-in-picture"></i></button>
+                    <button id="fullscreenButton" class="control-button" type="button" aria-label="На весь экран" title="Полный экран (F)"><i class="ph ph-corners-out"></i></button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section class="report-details glass-panel" aria-labelledby="detailTitle">
+            <div class="detail-topline">
+              <span class="lab-badge" id="detailLab">LAB_01</span>
+              <span class="detail-date" id="detailDate">ДАТА НЕ УКАЗАНА</span>
+              <div class="detail-admin" id="detailAdmin" hidden>
+                <button id="editReportButton" class="text-button" type="button"><i class="ph ph-pencil-simple" aria-hidden="true"></i> Изменить</button>
+                <button id="deleteReportButton" class="text-button danger-text" type="button"><i class="ph ph-trash" aria-hidden="true"></i> Удалить</button>
+              </div>
+            </div>
+            <h2 id="detailTitle">Загрузка библиотеки…</h2>
+            <div class="tag-list" id="detailTags"></div>
+            <p class="detail-description" id="detailDescription"></p>
+            <details class="code-details" id="codeDetails">
+              <summary><span><i class="ph ph-code" aria-hidden="true"></i> Скетч Arduino <span class="file-extension">.ino</span></span><i class="ph ph-caret-down disclosure-icon" aria-hidden="true"></i></summary>
+              <div class="code-toolbar"><span id="codeFilename">report.ino</span><button id="copyCodeButton" class="text-button" type="button"><i class="ph ph-copy" aria-hidden="true"></i> Копировать</button></div>
+              <pre><code id="sketchCode"></code></pre>
+            </details>
+          </section>
+        </div>
+
+        <aside class="playlist-card glass-panel" aria-labelledby="playlistTitle">
+          <div class="playlist-heading">
+            <div><p class="eyebrow">БИБЛИОТЕКА</p><h2 id="playlistTitle">Все отчёты</h2></div>
+            <span class="playlist-count" id="playlistCount">00</span>
+          </div>
+          <label class="autoplay-toggle" for="autoNextToggle">
+            <span class="toggle-copy"><i class="ph ph-arrow-bend-down-right" aria-hidden="true"></i><span>Следующий отчёт</span></span>
+            <span class="switch"><input id="autoNextToggle" type="checkbox"><span class="switch-track"></span></span>
+          </label>
+          <div class="playlist-list" id="playlistList" aria-live="polite"></div>
+          <div class="playlist-empty" id="playlistEmpty" hidden>
+            <i class="ph ph-magnifying-glass" aria-hidden="true"></i><span>Ничего не найдено</span>
+            <button id="clearSearchButton" class="text-button" type="button">Сбросить поиск</button>
+          </div>
+          <p class="playlist-hint"><i class="ph ph-info" aria-hidden="true"></i> Прогресс просмотра хранится только в этом браузере.</p>
+        </aside>
+      </section>
+    </main>
+
+    <footer class="site-footer glass-panel">
+      <span><i class="ph ph-cpu" aria-hidden="true"></i> ПРОГРАММИРОВАНИЕ МИКРОКОНТРОЛЛЕРОВ</span>
+      <a id="repositoryLink" href="https://github.com" target="_blank" rel="noreferrer"><i class="ph ph-github-logo" aria-hidden="true"></i> репозиторий</a>
+      <span class="footer-shortcuts"><kbd>Space/K</kbd> пауза <kbd>←</kbd><kbd>→</kbd> ±5 сек <kbd>Shift+N/P</kbd> отчёт <kbd>M</kbd> звук <kbd>F</kbd> экран</span>
+    </footer>
+  </div>
+
+  <div class="toast-region" id="toastRegion" role="status" aria-live="polite"></div>
+
+  <section class="palette-dock glass-panel is-collapsed" id="paletteDock" aria-label="Настройки фона">
+    <button class="palette-toggle" id="paletteToggle" type="button" aria-expanded="false" aria-controls="paletteControls">
+      <span class="palette-toggle-icon"><i class="ph ph-sliders-horizontal" aria-hidden="true"></i></span>
+      <span class="palette-toggle-label">ФОН / ЦВЕТ</span>
+      <i class="ph ph-caret-up dock-caret" aria-hidden="true"></i>
+    </button>
+    <div class="palette-controls" id="paletteControls" hidden>
+      <div class="palette-options" role="group" aria-label="Палитра фона">
+        <button class="palette-option is-selected" type="button" data-palette="cosmos" aria-label="Палитра Космос" title="Космос"><span class="palette-swatch swatch-cosmos"></span></button>
+        <button class="palette-option" type="button" data-palette="sunset" aria-label="Палитра Закат" title="Закат"><span class="palette-swatch swatch-sunset"></span></button>
+        <button class="palette-option" type="button" data-palette="morning" aria-label="Палитра Утро" title="Утро"><span class="palette-swatch swatch-morning"></span></button>
+      </div>
+      <label class="flow-speed" for="flowSpeed"><span>ПОТОК</span><output id="flowSpeedValue">1.0×</output><input id="flowSpeed" type="range" min="0.2" max="2.5" step="0.1" value="1" aria-label="Скорость анимации фона"></label>
+      <button class="pause-flow" id="pauseFlowButton" type="button"><i class="ph ph-pause" aria-hidden="true"></i><span>Пауза фона</span></button>
+    </div>
+  </section>
+
+  <dialog class="dialog glass-panel" id="settingsDialog" aria-labelledby="settingsTitle">
+    <form class="dialog-content" id="settingsForm">
+      <div class="dialog-heading"><div><p class="eyebrow">ПУБЛИКАЦИЯ</p><h2 id="settingsTitle"><i class="ph ph-github-logo" aria-hidden="true"></i> Настройки GitHub</h2></div><button class="icon-button dialog-close" type="button" data-close-dialog aria-label="Закрыть"><i class="ph ph-x"></i></button></div>
+      <p class="dialog-copy">Укажите репозиторий, куда сайт будет публиковать видео и файл <code>data/reports.json</code>.</p>
+      <div class="form-grid settings-grid">
+        <label>Владелец (Owner)<input id="githubOwner" name="owner" autocomplete="off" placeholder="your-account" required></label>
+        <label>Репозиторий<input id="githubRepo" name="repo" autocomplete="off" placeholder="arduino-reports" required></label>
+        <label>Ветка<input id="githubBranch" name="branch" autocomplete="off" value="main" required></label>
+        <label class="wide-field">Personal Access Token<input id="githubToken" name="token" type="password" autocomplete="new-password" placeholder="github_pat_…" required></label>
+      </div>
+      <div class="security-note"><i class="ph ph-shield-check" aria-hidden="true"></i><p>Токен хранится только в <code>localStorage</code> этого браузера и не попадёт в репозиторий. Создайте fine-grained PAT только для этого репозитория с правом <strong>Contents: Read and write</strong>. Любой скрипт на этом сайте может прочитать токен, поэтому не подключайте сторонние скрипты и удалите токен после работы на общих устройствах.</p></div>
+      <div class="dialog-actions"><button class="text-button danger-text" id="clearGithubTokenButton" type="button">Удалить сохранённый токен</button><span class="dialog-action-spacer"></span><button class="button button-secondary" type="button" data-close-dialog>Отмена</button><button class="button button-primary" type="submit"><i class="ph ph-floppy-disk" aria-hidden="true"></i> Сохранить настройки</button></div>
+    </form>
+  </dialog>
+
+  <dialog class="dialog glass-panel upload-dialog" id="reportDialog" aria-labelledby="reportDialogTitle">
+    <form class="dialog-content" id="reportForm">
+      <div class="dialog-heading"><div><p class="eyebrow">НОВАЯ ПУБЛИКАЦИЯ</p><h2 id="reportDialogTitle"><i class="ph ph-upload-simple" aria-hidden="true"></i> Загрузить видеоотчёт</h2></div><button class="icon-button dialog-close" type="button" data-close-dialog aria-label="Закрыть"><i class="ph ph-x"></i></button></div>
+      <div class="tab-list" role="tablist" aria-label="Источник видео">
+        <button class="tab-button is-active" type="button" role="tab" aria-selected="true" aria-controls="filePanel" data-source-tab="file"><i class="ph ph-file-video" aria-hidden="true"></i> Загрузить файл</button>
+        <button class="tab-button" type="button" role="tab" aria-selected="false" aria-controls="linkPanel" data-source-tab="link"><i class="ph ph-link" aria-hidden="true"></i> Добавить по ссылке</button>
+      </div>
+      <div class="source-panel" id="filePanel" role="tabpanel">
+        <div class="drop-zone" id="dropZone" tabindex="0" role="button" aria-label="Выбрать видеофайл">
+          <input id="videoFile" type="file" accept=".mp4,.webm,.mov,video/mp4,video/webm,video/quicktime" hidden>
+          <i class="ph ph-cloud-arrow-up" aria-hidden="true"></i><strong>Перетащите видео сюда</strong><span>или нажмите, чтобы выбрать · MP4, WebM, MOV · до 2 ГБ</span>
+          <div class="selected-file" id="selectedFile" hidden><span class="file-pill"><i class="ph ph-film-strip" aria-hidden="true"></i><span id="selectedFileName"></span></span><span id="selectedFileSize"></span><button class="text-button danger-text" id="removeFileButton" type="button" aria-label="Убрать файл"><i class="ph ph-x"></i></button></div>
+        </div>
+        <video id="uploadPreview" class="upload-preview" controls playsinline preload="metadata" hidden></video>
+        <button class="text-button preview-button" id="previewLocalButton" type="button" disabled><i class="ph ph-play" aria-hidden="true"></i> Локальный предпросмотр</button>
+        <fieldset class="upload-mode" id="uploadModeField">
+          <legend>Место хранения</legend>
+          <label><input type="radio" name="uploadMode" value="release" checked><span><strong>GitHub Release</strong><small>Рекомендуется · не увеличивает Git-историю</small></span><span class="recommended-tag">2 ГБ</span></label>
+          <label><input type="radio" name="uploadMode" value="contents"><span><strong>Папка videos/ в репозитории</strong><small>Только для небольших файлов · до 20 МБ</small></span><span class="recommended-tag">20 МБ</span></label>
+        </fieldset>
+      </div>
+      <div class="source-panel" id="linkPanel" role="tabpanel" hidden>
+        <label class="wide-field">Прямая ссылка на видео<input id="videoUrl" type="url" placeholder="https://example.com/lab-05.mp4" autocomplete="url"><small>Ссылка должна открывать сам видеофайл, а не страницу YouTube/Vimeo.</small></label>
+        <video id="linkPreview" class="upload-preview" controls playsinline preload="metadata" hidden></video>
+        <button class="text-button preview-button" id="previewLinkButton" type="button"><i class="ph ph-play" aria-hidden="true"></i> Проверить ссылку и предпросмотр</button>
+      </div>
+      <div class="form-grid report-form-grid">
+        <label>Номер лабораторной<input id="reportLab" name="lab" placeholder="LAB_05" required maxlength="24"></label>
+        <label>Дата сдачи<input id="reportDate" name="date" type="date" required></label>
+        <label class="wide-field">Название<input id="reportTitle" name="title" placeholder="Например, Управление сервоприводом" required maxlength="120"></label>
+        <label class="wide-field">Описание<textarea id="reportDescription" name="description" rows="2" placeholder="Кратко: цель, схема и результат…" maxlength="600"></textarea></label>
+        <label class="wide-field">Компоненты / теги<input id="reportTags" name="tags" placeholder="Arduino Uno, Servo, PWM"></label>
+        <label class="wide-field">Скетч Arduino<textarea id="reportCode" name="code" rows="6" spellcheck="false" placeholder="// Вставьте код или загрузите файл .ino"></textarea></label>
+        <label class="wide-field sketch-file-label">Загрузить .ino<input id="sketchFile" type="file" accept=".ino,.txt,text/plain"></label>
+      </div>
+      <div class="upload-progress" id="uploadProgress" hidden><div class="progress-copy"><span id="progressLabel">Подготовка…</span><span id="progressPercent">0%</span></div><div class="progress-track"><span id="progressBar"></span></div></div>
+      <div class="dialog-actions upload-actions"><button class="button button-secondary" type="button" data-close-dialog>Отмена</button><button class="button button-secondary" id="localPreviewButton" type="button"><i class="ph ph-eye" aria-hidden="true"></i> Только предпросмотр</button><button class="button button-primary" id="publishButton" type="submit"><i class="ph ph-cloud-arrow-up" aria-hidden="true"></i> Опубликовать</button></div>
+    </form>
+  </dialog>
+
+  <dialog class="dialog confirm-dialog glass-panel" id="confirmDialog" aria-labelledby="confirmTitle">
+    <div class="dialog-content"><div class="dialog-heading"><div><p class="eyebrow">ПОДТВЕРЖДЕНИЕ</p><h2 id="confirmTitle">Удалить отчёт?</h2></div><button class="icon-button dialog-close" type="button" data-close-dialog aria-label="Закрыть"><i class="ph ph-x"></i></button></div><p class="dialog-copy" id="confirmCopy">Запись будет удалена из списка публикаций.</p><div class="dialog-actions"><button class="button button-secondary" type="button" data-close-dialog>Отмена</button><button class="button button-danger" id="confirmAction" type="button">Удалить запись</button></div></div>
+  </dialog>
+
+  <script src="./js/fluid.js" defer></script>
+  <script src="./js/github-api.js" defer></script>
+  <script src="./js/player.js" defer></script>
+  <script src="./js/app.js" defer></script>
+</body>
+</html>

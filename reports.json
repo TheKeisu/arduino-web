@@ -1,0 +1,38 @@
+{
+  "version": 1,
+  "reports": [
+    {
+      "id": "lab-01",
+      "lab": "LAB_01",
+      "title": "Светофор с кнопкой пешехода",
+      "date": "2025-09-18",
+      "duration": "04:18",
+      "description": "Собран макет перекрёстка на трёх светодиодах. Кнопка запускает безопасный цикл перехода: автомобили останавливаются, затем включается зелёный для пешехода.",
+      "tags": ["Arduino Uno", "LED", "Кнопка", "millis()"],
+      "video": "",
+      "code": "const byte redLed = 8;\nconst byte yellowLed = 9;\nconst byte greenLed = 10;\nconst byte buttonPin = 2;\nconst byte walkLed = 11;\n\nvoid setup() {\n  pinMode(redLed, OUTPUT);\n  pinMode(yellowLed, OUTPUT);\n  pinMode(greenLed, OUTPUT);\n  pinMode(walkLed, OUTPUT);\n  pinMode(buttonPin, INPUT_PULLUP);\n  digitalWrite(greenLed, HIGH);\n}\n\nvoid loop() {\n  if (digitalRead(buttonPin) == LOW) {\n    delay(30); // подавление дребезга\n    if (digitalRead(buttonPin) == LOW) {\n      digitalWrite(greenLed, LOW);\n      digitalWrite(yellowLed, HIGH);\n      delay(900);\n      digitalWrite(yellowLed, LOW);\n      digitalWrite(redLed, HIGH);\n      delay(500);\n      digitalWrite(walkLed, HIGH);\n      delay(3000);\n      digitalWrite(walkLed, LOW);\n      digitalWrite(redLed, LOW);\n      digitalWrite(greenLed, HIGH);\n      while (digitalRead(buttonPin) == LOW) { delay(5); }\n    }\n  }\n}"
+    },
+    {
+      "id": "lab-02",
+      "lab": "LAB_02",
+      "title": "Парктроник на HC-SR04",
+      "date": "2025-10-02",
+      "duration": "06:42",
+      "description": "Ультразвуковой датчик измеряет расстояние до препятствия. Чем ближе объект, тем чаще звучит зуммер; три светодиода показывают зону дистанции.",
+      "tags": ["Arduino Uno", "HC-SR04", "Buzzer", "LED"],
+      "video": "",
+      "code": "const byte trigPin = 9;\nconst byte echoPin = 10;\nconst byte buzzerPin = 6;\nconst byte leds[] = {3, 4, 5};\n\nvoid setup() {\n  pinMode(trigPin, OUTPUT);\n  pinMode(echoPin, INPUT);\n  pinMode(buzzerPin, OUTPUT);\n  for (byte pin : leds) pinMode(pin, OUTPUT);\n  Serial.begin(9600);\n}\n\nvoid loop() {\n  digitalWrite(trigPin, LOW);\n  delayMicroseconds(3);\n  digitalWrite(trigPin, HIGH);\n  delayMicroseconds(10);\n  digitalWrite(trigPin, LOW);\n\n  const unsigned long echoTime = pulseIn(echoPin, HIGH, 25000);\n  const float distanceCm = echoTime * 0.0343 / 2.0;\n  Serial.println(distanceCm);\n\n  const byte zone = distanceCm < 10 ? 3 : distanceCm < 25 ? 2 : distanceCm < 50 ? 1 : 0;\n  for (byte i = 0; i < 3; i++) digitalWrite(leds[i], i < zone ? HIGH : LOW);\n  if (zone > 0) tone(buzzerPin, 1200, 45);\n  delay(zone == 3 ? 90 : zone == 2 ? 240 : 500);\n}"
+    },
+    {
+      "id": "lab-03",
+      "lab": "LAB_03",
+      "title": "Сервопривод и потенциометр",
+      "date": "2025-10-21",
+      "duration": "05:36",
+      "description": "Положение ручки потенциометра считывается аналоговым входом и преобразуется в угол сервопривода. В Serial Monitor выводятся исходное значение АЦП и угол.",
+      "tags": ["Arduino Uno", "Servo", "Потенциометр", "Analog"],
+      "video": "",
+      "code": "#include <Servo.h>\n\nconst byte servoPin = 9;\nconst byte potPin = A0;\nServo arm;\n\nvoid setup() {\n  arm.attach(servoPin);\n  Serial.begin(9600);\n}\n\nvoid loop() {\n  const int rawValue = analogRead(potPin);\n  const int angle = map(rawValue, 0, 1023, 0, 180);\n  arm.write(angle);\n\n  Serial.print(\"ADC: \" );\n  Serial.print(rawValue);\n  Serial.print(\"  angle: \" );\n  Serial.println(angle);\n  delay(20);\n}"
+    }
+  ]
+}
