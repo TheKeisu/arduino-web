@@ -1,0 +1,217 @@
+{
+  "version": 1,
+  "reports": [
+    {
+      "id": "lab-01",
+      "lab": "LAB_01",
+      "title": "Регулировка яркости светодиода двумя кнопками",
+      "date": "",
+      "duration": "00:10",
+      "objective": "Изучить ШИМ на Arduino UNO, опрос тактовых кнопок через digitalRead() и управление яркостью через analogWrite().",
+      "description": "Две кнопки изменяют яркость красного светодиода плавно, в пределах от полного выключения до максимального уровня.",
+      "equipment": [
+        "Arduino UNO R3",
+        "Макетная плата",
+        "Красный светодиод",
+        "Резистор 220 Ом",
+        "2 резистора 10 кОм",
+        "2 тактовые кнопки",
+        "Соединительные провода",
+        "Arduino IDE",
+        "Tinkercad Circuits"
+      ],
+      "tags": [
+        "Arduino UNO",
+        "ШИМ",
+        "Кнопки",
+        "analogWrite()",
+        "Tinkercad"
+      ],
+      "method": [
+        "Изучить схему: кнопки подключаются к цифровым выводам D12 и D10; каждая соединена с 5 В и через подтягивающий резистор 10 кОм с GND. В отпущенном состоянии на входе LOW, при нажатии HIGH.",
+        "Подключить анод светодиода к ШИМ-выводу D11 через резистор 220 Ом, катод — к GND. Перед подачей питания проверить полярность и номинал резистора.",
+        "Собрать схему в Tinkercad Circuits согласно принципиальной схеме.",
+        "В скетче хранить уровень яркости в переменной level от 0 до 255. При нажатии первой кнопки увеличивать его, второй — уменьшать; не допускать выхода за границы диапазона.",
+        "Передавать level в analogWrite(11, level), добавить короткую задержку и запустить моделирование. Удерживая кнопки по очереди, проверить плавное изменение и крайние значения яркости."
+      ],
+      "result": "Схема регулировки яркости собрана и проверена. Освоены чтение схемы, подключение кнопок с подтягивающими резисторами, ШИМ и функции digitalRead() и analogWrite().",
+      "video": "lab-01-demonstration.mp4",
+      "code": "int level = 0;\n\nvoid setup() {\n  pinMode(12, INPUT);\n  pinMode(10, INPUT);\n  pinMode(11, OUTPUT);\n}\n\nvoid loop() {\n  if (digitalRead(12) == HIGH) {\n    if (level + 1 <= 255) level = level + 1;\n  }\n  if (digitalRead(10) == HIGH) {\n    if (level - 1 >= 0) level = level - 1;\n  }\n  analogWrite(11, level);\n  delay(10);\n}",
+      "videos": [
+        {
+          "label": "Практический макет на Arduino",
+          "src": "lab-01-demonstration.mp4",
+          "duration": "00:10"
+        },
+        {
+          "label": "Симуляция схемы в Tinkercad",
+          "src": "lab-01-tinkercad.mp4",
+          "duration": "00:16"
+        }
+      ]
+    },
+    {
+      "id": "lab-02",
+      "lab": "LAB_02",
+      "title": "Парковочный радар на HC-SR04",
+      "date": "",
+      "duration": "00:09",
+      "objective": "Измерять расстояние ультразвуковым датчиком HC-SR04 и показывать его на LCD 16×2 по I2C, RGB-светодиоде и зуммере; обработать нажатие кнопки.",
+      "description": "HC-SR04 определяет расстояние до препятствия. Дисплей показывает дистанцию и шкалу, цвет и частота звуковых сигналов меняются при приближении объекта.",
+      "equipment": [
+        "Arduino UNO R3",
+        "Макетная плата",
+        "HC-SR04",
+        "LCD 16×2 с I2C",
+        "RGB-светодиод",
+        "Токоограничивающие резисторы",
+        "Пьезозуммер",
+        "Тактовая кнопка",
+        "Соединительные провода",
+        "Библиотека Adafruit_LiquidCrystal",
+        "Arduino IDE",
+        "Tinkercad Circuits"
+      ],
+      "tags": [
+        "Arduino UNO",
+        "HC-SR04",
+        "LCD I2C",
+        "RGB",
+        "Зуммер",
+        "Tinkercad"
+      ],
+      "method": [
+        "Подключить HC-SR04: TRIG к D7, ECHO к D6, питание к 5 В и GND. LCD подключить по I2C к A4 (SDA) и A5 (SCL). RGB-каналы подключить к ШИМ-выводам D9, D11 и D10 через резисторы, зуммер — к D8, кнопку — к D2 и GND.",
+        "Собрать схему в Tinkercad Circuits и проверить соединения питания и земли.",
+        "Для измерения подать на TRIG импульс 10 мкс, измерить pulseIn() длительность ответа на ECHO и перевести её в сантиметры делением на 58,2. Выполнить пять измерений и усреднить; при отсутствии эха принять 999 см.",
+        "Задать цвет RGB по дистанции: больше 100 см — зелёный, 50–100 — жёлтый, 20–50 — оранжевый, меньше 20 — красный. Зуммер выключать от 100 см, при приближении учащать сигналы, а ближе 10 см включать непрерывный тон 1000 Гц.",
+        "Вывести на LCD расстояние в сантиметрах или дюймах и шкалу из 16 символов; при дистанции меньше 10 см показывать мигающее STOP!.",
+        "Настроить кнопку через INPUT_PULLUP: нажатие переключает сантиметры и дюймы. Применить программное подавление дребезга 50 мс; обновлять показания каждые 200 мс.",
+        "Запустить симуляцию, менять расстояние до препятствия и проверить показания, цвета, звуковую сигнализацию и переключение единиц."
+      ],
+      "result": "Парковочный радар измеряет дистанцию и своевременно меняет световую, звуковую и экранную индикацию. Освоены pulseIn(), LCD по I2C, ШИМ, tone(), millis() и подавление дребезга.",
+      "video": "lab-02-demonstration.mp4",
+      "code": "#include <Adafruit_LiquidCrystal.h>\n\nconst int PIN_TRIG = 7, PIN_ECHO = 6;\nconst int PIN_RED = 9, PIN_GREEN = 11, PIN_BLUE = 10;\nconst int PIN_BUZZER = 8, PIN_BUTTON = 2;\nconst bool COMMON_ANODE = false;\n\nAdafruit_LiquidCrystal lcd(0);\n\nunsigned long lastSensorTime = 0, lastBlinkTime = 0, lastDebounceTime = 0;\nbool isInch = false, lastButtonState = HIGH, currentButtonState = HIGH;\nbool stopBlinkState = false;\nfloat currentDistanceCm = 200.0;\n\nvoid setRGB(int r, int g, int b) {\n  if (COMMON_ANODE) { r = 255 - r; g = 255 - g; b = 255 - b; }\n  analogWrite(PIN_RED, r);\n  analogWrite(PIN_GREEN, g);\n  analogWrite(PIN_BLUE, b);\n}\n\nvoid updateRGB(float cm) {\n  if (cm > 100)      setRGB(0, 255, 0);\n  else if (cm >= 50) setRGB(255, 255, 0);\n  else if (cm >= 20) setRGB(255, 100, 0);\n  else               setRGB(255, 0, 0);\n}\n\nfloat getDistance() {\n  float sum = 0;\n  int n = 0;\n  for (int i = 0; i < 5; i++) {\n    digitalWrite(PIN_TRIG, LOW);\n    delayMicroseconds(2);\n    digitalWrite(PIN_TRIG, HIGH);\n    delayMicroseconds(10);\n    digitalWrite(PIN_TRIG, LOW);\n    long d = pulseIn(PIN_ECHO, HIGH, 30000);\n    if (d > 0) { sum += d / 58.2; n++; }\n    delayMicroseconds(500);\n  }\n  return n == 0 ? 999.0 : sum / n;\n}\n\nvoid handleBuzzer(unsigned long now, float cm) {\n  static unsigned long last = 0;\n  static bool on = false;\n  if (cm >= 100) { noTone(PIN_BUZZER); on = false; return; }\n  if (cm < 10) { tone(PIN_BUZZER, 1000); on = true; return; }\n  unsigned long gap = map(constrain((long)cm, 10, 100), 10, 100, 60, 800);\n  if (on) {\n    if (now - last >= 40) { noTone(PIN_BUZZER); on = false; last = now; }\n  } else if (now - last >= gap) {\n    tone(PIN_BUZZER, 1000); on = true; last = now;\n  }\n}\n\nvoid updateDisplay(float cm) {\n  lcd.setCursor(0, 0);\n  lcd.print(\"Dist: \");\n  if (isInch) { lcd.print(cm / 2.54, 1); lcd.print(\" in     \"); }\n  else { lcd.print(cm, 1); lcd.print(\" cm     \"); }\n\n  lcd.setCursor(0, 1);\n  if (cm < 10) {\n    if (millis() - lastBlinkTime >= 250) {\n      lastBlinkTime = millis();\n      stopBlinkState = !stopBlinkState;\n    }\n    lcd.print(stopBlinkState ? \"   **STOP!**    \" : \"                \");\n  } else {\n    int num = map(constrain((long)cm, 10, 80), 10, 80, 16, 0);\n    for (int i = 0; i < 16; i++) {\n      if (i < num) lcd.write((uint8_t)255);\n      else lcd.print(' ');\n    }\n  }\n}\n\nvoid setup() {\n  pinMode(PIN_TRIG, OUTPUT);\n  pinMode(PIN_ECHO, INPUT);\n  pinMode(PIN_RED, OUTPUT);\n  pinMode(PIN_GREEN, OUTPUT);\n  pinMode(PIN_BLUE, OUTPUT);\n  pinMode(PIN_BUZZER, OUTPUT);\n  pinMode(PIN_BUTTON, INPUT_PULLUP);\n  lcd.begin(16, 2);\n  lcd.setBacklight(1);\n}\n\nvoid loop() {\n  unsigned long now = millis();\n  bool reading = digitalRead(PIN_BUTTON);\n  if (reading != lastButtonState) lastDebounceTime = now;\n  if (now - lastDebounceTime > 50 && reading != currentButtonState) {\n    currentButtonState = reading;\n    if (reading == LOW) { isInch = !isInch; lcd.clear(); }\n  }\n  lastButtonState = reading;\n\n  if (now - lastSensorTime >= 200) {\n    lastSensorTime = now;\n    currentDistanceCm = getDistance();\n    updateRGB(currentDistanceCm);\n    updateDisplay(currentDistanceCm);\n  }\n  handleBuzzer(now, currentDistanceCm);\n}",
+      "videos": [
+        {
+          "label": "Практический макет на Arduino",
+          "src": "lab-02-demonstration.mp4",
+          "duration": "00:09"
+        },
+        {
+          "label": "Симуляция схемы в Tinkercad",
+          "src": "lab-02-tinkercad.mp4",
+          "duration": "00:15"
+        }
+      ]
+    },
+    {
+      "id": "lab-03",
+      "lab": "LAB_03",
+      "title": "Индикатор уровня шума на датчике KY-038",
+      "date": "",
+      "duration": "00:10",
+      "objective": "Изучить аналоговый выход датчика KY-038, оценивать уровень звука по амплитуде сигнала и отображать его на LCD, RGB-светодиоде и зуммере.",
+      "description": "KY-038 передаёт аналоговый сигнал на Arduino. Уровень шума отображается числом и шкалой; светодиод меняет цвет, а зуммер реагирует на громкие звуки.",
+      "equipment": [
+        "Arduino UNO R3",
+        "Макетная плата",
+        "Датчик звука KY-038",
+        "LCD 16×2 с I2C",
+        "RGB-светодиод",
+        "Токоограничивающие резисторы",
+        "Пьезозуммер",
+        "Тактовая кнопка",
+        "Соединительные провода",
+        "Библиотека Adafruit_LiquidCrystal",
+        "Arduino IDE",
+        "Tinkercad Circuits"
+      ],
+      "tags": [
+        "Arduino UNO",
+        "KY-038",
+        "Аналоговый вход",
+        "LCD I2C",
+        "RGB",
+        "Tinkercad"
+      ],
+      "method": [
+        "Взять схему из работы № 2, заменить HC-SR04 на KY-038 и подключить аналоговый выход AO к A0; питание датчика — 5 В и GND. LCD оставить на A4/A5, RGB — на D9/D11/D10, зуммер — на D8, кнопку — на D2.",
+        "Собрать соединения в Tinkercad Circuits, проверить общую землю и полярность светодиода.",
+        "В течение 50 мс многократно считывать analogRead(A0), находить максимальное и минимальное значения. Разность max-min использовать как амплитуду звука.",
+        "Задавать цвет по уровню: меньше 50 — зелёный, 50–149 — жёлтый, 150–299 — оранжевый, от 300 — красный. При уровне ниже 100 выключать зуммер, от 100 до 399 учащать сигналы, от 400 подавать непрерывный тон 1000 Гц.",
+        "На LCD выводить уровень в процентах (500 соответствует 100%) или значение АЦП, а также шкалу из 16 символов. От 400 показывать мигающее LOUD!.",
+        "Настроить кнопку через INPUT_PULLUP для переключения процентов и значения АЦП; добавить подавление дребезга 50 мс. Обновлять показания каждые 200 мс.",
+        "Запустить моделирование и проверить изменение индикации при разной громкости и переключение режима кнопкой."
+      ],
+      "result": "Собран индикатор уровня шума. Освоены чтение аналогового датчика, оценка амплитуды, LCD по I2C, управление RGB и зуммером, millis() и подавление дребезга.",
+      "video": "lab-03-demonstration.mp4",
+      "code": "#include <Adafruit_LiquidCrystal.h>\n\nconst int PIN_MIC = A0;\nconst int PIN_RED = 9, PIN_GREEN = 11, PIN_BLUE = 10;\nconst int PIN_BUZZER = 8, PIN_BUTTON = 2;\nconst bool COMMON_ANODE = false;\nconst int LEVEL_MAX = 500;\n\nAdafruit_LiquidCrystal lcd(0);\n\nunsigned long lastSensorTime = 0, lastBlinkTime = 0, lastDebounceTime = 0;\nbool showPercent = true, lastButtonState = HIGH, currentButtonState = HIGH;\nbool loudBlinkState = false;\nint currentLevel = 0;\n\nvoid setRGB(int r, int g, int b) {\n  if (COMMON_ANODE) { r = 255 - r; g = 255 - g; b = 255 - b; }\n  analogWrite(PIN_RED, r);\n  analogWrite(PIN_GREEN, g);\n  analogWrite(PIN_BLUE, b);\n}\n\nvoid updateRGB(int level) {\n  if (level < 50) setRGB(0, 255, 0);\n  else if (level < 150) setRGB(255, 255, 0);\n  else if (level < 300) setRGB(255, 100, 0);\n  else setRGB(255, 0, 0);\n}\n\nint getLevel() {\n  unsigned long start = millis();\n  int sMax = 0, sMin = 1023;\n  while (millis() - start < 50) {\n    int v = analogRead(PIN_MIC);\n    if (v > sMax) sMax = v;\n    if (v < sMin) sMin = v;\n  }\n  return sMax - sMin;\n}\n\nvoid handleBuzzer(unsigned long now, int level) {\n  static unsigned long last = 0;\n  static bool on = false;\n  if (level < 100) { noTone(PIN_BUZZER); on = false; return; }\n  if (level >= 400) { tone(PIN_BUZZER, 1000); on = true; return; }\n  unsigned long gap = map(constrain(level, 100, 400), 100, 400, 800, 60);\n  if (on) {\n    if (now - last >= 40) { noTone(PIN_BUZZER); on = false; last = now; }\n  } else if (now - last >= gap) {\n    tone(PIN_BUZZER, 1000); on = true; last = now;\n  }\n}\n\nvoid updateDisplay(int level) {\n  lcd.setCursor(0, 0);\n  if (showPercent) {\n    lcd.print(\"Sound: \");\n    lcd.print(map(constrain(level, 0, LEVEL_MAX), 0, LEVEL_MAX, 0, 100));\n    lcd.print(\" %     \");\n  } else {\n    lcd.print(\"ADC: \");\n    lcd.print(level);\n    lcd.print(\"       \");\n  }\n  lcd.setCursor(0, 1);\n  if (level >= 400) {\n    if (millis() - lastBlinkTime >= 250) {\n      lastBlinkTime = millis();\n      loudBlinkState = !loudBlinkState;\n    }\n    lcd.print(loudBlinkState ? \"   **LOUD!**    \" : \"                \");\n  } else {\n    int num = map(constrain(level, 0, LEVEL_MAX), 0, LEVEL_MAX, 0, 16);\n    for (int i = 0; i < 16; i++) {\n      if (i < num) lcd.write((uint8_t)255);\n      else lcd.print(' ');\n    }\n  }\n}\n\nvoid setup() {\n  pinMode(PIN_MIC, INPUT);\n  pinMode(PIN_RED, OUTPUT);\n  pinMode(PIN_GREEN, OUTPUT);\n  pinMode(PIN_BLUE, OUTPUT);\n  pinMode(PIN_BUZZER, OUTPUT);\n  pinMode(PIN_BUTTON, INPUT_PULLUP);\n  lcd.begin(16, 2);\n  lcd.setBacklight(1);\n}\n\nvoid loop() {\n  unsigned long now = millis();\n  bool reading = digitalRead(PIN_BUTTON);\n  if (reading != lastButtonState) lastDebounceTime = now;\n  if (now - lastDebounceTime > 50 && reading != currentButtonState) {\n    currentButtonState = reading;\n    if (reading == LOW) { showPercent = !showPercent; lcd.clear(); }\n  }\n  lastButtonState = reading;\n  if (now - lastSensorTime >= 200) {\n    lastSensorTime = now;\n    currentLevel = getLevel();\n    updateRGB(currentLevel);\n    updateDisplay(currentLevel);\n  }\n  handleBuzzer(now, currentLevel);\n}",
+      "videos": [
+        {
+          "label": "Практический макет на Arduino",
+          "src": "lab-03-demonstration.mp4",
+          "duration": "00:10"
+        },
+        {
+          "label": "Симуляция KY-038 в Cirkit Designer",
+          "src": "lab-03-cirkit-simulation.mp4",
+          "duration": "00:10"
+        }
+      ]
+    },
+    {
+      "id": "lab-04",
+      "lab": "LAB_04",
+      "title": "Бинарная схватка: перевод двоичных чисел в десятичные",
+      "date": "",
+      "duration": "00:15",
+      "objective": "Создать игру на Arduino Uno: прочитать четырёхразрядное двоичное число, показанное светодиодами, перевести его в десятичное и ввести ответ с мембранной клавиатуры.",
+      "description": "Игра загадывает число от 1 до 15. Четыре светодиода показывают его двоичный код; игрок вводит десятичный ответ. LCD показывает счёт и результат, зуммер подаёт звуковой сигнал.",
+      "equipment": [
+        "Arduino Uno",
+        "Макетная плата",
+        "4 красных светодиода",
+        "4 резистора 220 Ом",
+        "Сдвиговый регистр 74HC595",
+        "Пьезодинамик",
+        "LCD 16×2 с I2C",
+        "Мембранная клавиатура 4×4",
+        "Соединительные провода",
+        "Библиотеки Wire, Adafruit_LiquidCrystal и Keypad"
+      ],
+      "tags": [
+        "Arduino Uno",
+        "74HC595",
+        "Keypad 4×4",
+        "LCD I2C",
+        "Бинарная система",
+        "Tinkercad"
+      ],
+      "method": [
+        "Собрать схему: DS регистра 74HC595 подключить к D13, ST_CP к D12, SH_CP к D11; пьезодинамик — к D2. Строки клавиатуры подключить к D10, D9, D8, D7, столбцы — к D6, D5, D4, D3. LCD I2C подключить к A4 (SDA) и A5 (SCL), питание — 5 В и GND.",
+        "Подключить четыре светодиода через резисторы 220 Ом к выходам Q4–Q7 регистра. Оставить A0 неподключённым: его шум используется для начального значения генератора случайных чисел.",
+        "Установить библиотеки Keypad и Adafruit_LiquidCrystal. Инициализировать LCD и клавиатуру, настроить выводы регистра и зуммера, запустить randomSeed(analogRead(A0)).",
+        "В каждом раунде генерировать число от 1 до 15 и передавать его на светодиоды через 74HC595: сдвинуть число на четыре бита влево, вызвать shiftOut() и переключить LATCH.",
+        "Считать двоичный код по весам разрядов 8, 4, 2 и 1. Ввести десятичный ответ цифровыми клавишами (максимум две цифры); клавиша * очищает поле, клавиша # подтверждает ответ.",
+        "Сравнить ответ с загаданным числом. При верном ответе увеличить счёт и подать двухтональный сигнал; при неверном показать правильный ответ и подать низкий тон. Через 1,5 секунды начать новый раунд.",
+        "Запустить моделирование в Tinkercad. Для проверки примера 1010₂ ввести 10 и нажать #; убедиться, что появляется Correct! +1 и счёт увеличивается."
+      ],
+      "result": "Игра корректно показывает случайный двоичный код, принимает десятичный ответ с клавиатуры и сообщает результат на дисплее и звуком. Отработаны сдвиговый регистр, матричная клавиатура, I2C и перевод чисел между системами счисления.",
+      "video": "lab-04-tinkercad.mp4",
+      "videos": [
+        {
+          "label": "Симуляция схемы в Tinkercad",
+          "src": "lab-04-tinkercad.mp4",
+          "duration": "00:15"
+        },
+        {
+          "label": "Монтажная сборка и демонстрация",
+          "src": "lab-04-demonstration.mp4",
+          "duration": "00:17"
+        }
+      ],
+      "code": "#include <Wire.h>\n#include <Adafruit_LiquidCrystal.h>\n#include <Keypad.h>\n\nAdafruit_LiquidCrystal lcd(0);\n\nconst int dataPin = 13;\nconst int latchPin = 12;\nconst int clockPin = 11;\nconst int buzzerPin = 2;\n\nconst byte ROWS = 4;\nconst byte COLS = 4;\nchar keys[ROWS][COLS] = {\n  {'1', '2', '3', 'A'},\n  {'4', '5', '6', 'B'},\n  {'7', '8', '9', 'C'},\n  {'*', '0', '#', 'D'}\n};\nbyte rowPins[ROWS] = {10, 9, 8, 7};\nbyte colPins[COLS] = {6, 5, 4, 3};\nKeypad keypad = Keypad(makeKeymap(keys), rowPins, colPins, ROWS, COLS);\n\nint targetNumber = 0;\nString userInput = \"\";\nint score = 0;\n\nvoid setup() {\n  pinMode(dataPin, OUTPUT);\n  pinMode(latchPin, OUTPUT);\n  pinMode(clockPin, OUTPUT);\n  pinMode(buzzerPin, OUTPUT);\n  lcd.begin(16, 2);\n  lcd.setBacklight(1);\n  randomSeed(analogRead(A0));\n  lcd.setCursor(0, 0);\n  lcd.print(\"Binary Battle!\");\n  delay(1500);\n  newRound();\n}\n\nvoid loop() {\n  char key = keypad.getKey();\n  if (key) {\n    tone(buzzerPin, 1000, 50);\n    if (key >= '0' && key <= '9') {\n      if (userInput.length() < 2) {\n        userInput += key;\n        updateDisplay();\n      }\n    } else if (key == '*') {\n      userInput = \"\";\n      updateDisplay();\n    } else if (key == '#' && userInput.length() > 0) {\n      checkAnswer();\n    }\n  }\n}\n\nvoid newRound() {\n  targetNumber = random(1, 16);\n  userInput = \"\";\n  byte ledData = targetNumber << 4;\n  updateShiftRegister(ledData);\n  updateDisplay();\n}\n\nvoid updateShiftRegister(byte data) {\n  digitalWrite(latchPin, LOW);\n  shiftOut(dataPin, clockPin, MSBFIRST, data);\n  digitalWrite(latchPin, HIGH);\n}\n\nvoid updateDisplay() {\n  lcd.clear();\n  lcd.setCursor(0, 0);\n  lcd.print(\"Score: \");\n  lcd.print(score);\n  lcd.setCursor(0, 1);\n  lcd.print(\"Answer: \");\n  lcd.print(userInput);\n}\n\nvoid checkAnswer() {\n  int guess = userInput.toInt();\n  lcd.clear();\n  if (guess == targetNumber) {\n    score++;\n    lcd.setCursor(0, 0);\n    lcd.print(\"Correct! +1\");\n    tone(buzzerPin, 1500, 150);\n    delay(150);\n    tone(buzzerPin, 2000, 200);\n  } else {\n    lcd.setCursor(0, 0);\n    lcd.print(\"Wrong! It was \");\n    lcd.print(targetNumber);\n    tone(buzzerPin, 300, 400);\n  }\n  delay(1500);\n  newRound();\n}"
+    }
+  ]
+}
